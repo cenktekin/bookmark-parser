@@ -134,9 +134,12 @@ dışa aktarır (`{kategori, alt_kategori, baslik, url, eklenme_tarihi}`):
 ```bash
 python bookmark_organizer.py --export-library kutuphane.json
 python bookmark_organizer.py --export-library kutuphane.csv
+python bookmark_organizer.py --export-library kutuphane.opml
 ```
 
 Format dosya uzantısından seçilir; JSON UTF-8, CSV Excel uyumlu (BOM) yazılır.
+OPML 2.0 çıktısında kategoriler iç içe klasörler olarak saklanır. Her bağlantı
+başlık, URL ve varsa `eklenme_tarihi` alanını içerir.
 
 ### 🤖 AI Kategorizasyon
 
@@ -318,9 +321,12 @@ Export category and metadata in the `blog-generator` "Source Library" schema
 ```bash
 python bookmark_organizer.py --export-library library.json
 python bookmark_organizer.py --export-library library.csv
+python bookmark_organizer.py --export-library library.opml
 ```
 
 Format is chosen by extension; JSON is UTF-8, CSV is Excel-friendly (BOM).
+OPML 2.0 keeps categories as nested folders. Each link includes its title,
+URL and the `eklenme_tarihi` date when available.
 
 ### AI Categorization
 
