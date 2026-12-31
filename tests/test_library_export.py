@@ -87,6 +87,43 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             self.assertEqual(list(rows[0].keys()), CSV_FIELDS)
 
+    def test_opml_export_preserves_hierarchy_and_links(self):
+        from xml.etree import ElementTree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = _write_sample(tmp)
+            out_path = os.path.join(tmp, "kutuphane.OPML")
+            count = export_library(html_path, out_path)
+            root = ElementTree.parse(out_path).getroot()
+
+        self.assertEqual(root.tag, "opml")
+        self.assertEqual(root.get("version"), "2.0")
+        self.assertEqual(count, 3)
+        self.assertEqual(len(root.findall('.//outline[@type="link"]')), count)
+        news = root.find(
+            './body/outline[@text="Kültür & Yaşam"]'
+            '/outline[@text="Haber, Blog & Makale"]/outline'
+        )
+        self.assertEqual(news.get("text"), "Reuters")
+        self.assertEqual(news.get("url"), "https://www.reuters.com/")
+        self.assertRegex(news.get("eklenme_tarihi"), r"^\d{4}-\d{2}-\d{2}$")
+        other = root.find('./body/outline[@text="Diğer"]/outline')
+        self.assertEqual(other.get("text"), "Bilinmeyen Site")
+
+    def test_opml_escapes_titles_and_urls(self):
+        from xml.etree import ElementTree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = os.path.join(tmp, "bookmarks.html")
+            with open(html_path, "w", encoding="utf-8") as fh:
+                fh.write('<a href="https://example.org/?a=1&amp;b=2">A &amp; "B"</a>')
+            out_path = os.path.join(tmp, "library.opml")
+            export_library(html_path, out_path, categories_def={})
+            link = ElementTree.parse(out_path).find('.//outline[@type="link"]')
+
+        self.assertEqual(link.get("text"), 'A & "B"')
+        self.assertEqual(link.get("url"), "https://example.org/?a=1&b=2")
+
     def test_unsupported_extension_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
             html_path = _write_sample(tmp)

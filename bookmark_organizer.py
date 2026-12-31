@@ -317,7 +317,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--export-config', default=None, metavar='DOSYA',
                         help='Dahili kategori kurallarını JSON dosyasına yazar')
     parser.add_argument('--export-library', default=None, metavar='DOSYA',
-                        help='Yer imlerini Kaynak Kütüphanesi olarak JSON/CSV yazar')
+                        help='Yer imlerini Kaynak Kütüphanesi olarak JSON/CSV/OPML yazar')
     parser.add_argument('--report-unmatched', nargs='?', const='unmatched_report.txt',
                         metavar='DOSYA',
                         help='Eşleşmeyen yer imlerini raporlar')
